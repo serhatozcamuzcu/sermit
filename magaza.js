@@ -305,7 +305,7 @@ function urunDetayAc(id) {
   document.getElementById('modalMedia').innerHTML = urunGorseli(urun);
   document.getElementById('modalCategory').textContent = kategoriBul(urun.kategori)?.ad || '';
   document.getElementById('modalTitle').textContent = urun.ad;
-  document.getElementById('modalPrice').textContent = urun.fiyat != null ? `${tl(urun.fiyat)} (KDV dahil)` : 'Fiyat için teklif alın';
+  document.getElementById('modalPrice').innerHTML = urun.fiyat != null ? `${tl(urun.fiyat)} <small>KDV dahil</small>` : 'Fiyat için teklif alın';
   document.getElementById('modalSpecs').innerHTML = (urun.ozellikler || []).map((o) => `<li>${escapeHtml(o)}</li>`).join('');
   const soruLinki = whatsappLink(`Merhaba, "${urun.ad}" hakkında bilgi almak istiyorum.`);
   document.getElementById('modalActions').innerHTML = urun.fiyat != null
