@@ -1,0 +1,19 @@
+// Firebase konsolu > Firestore Database > Kurallar sekmesine yapıştırın.
+// YONETICI_EPOSTA yerine yönetim paneline giriş yapacağınız e-posta adresini yazın.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /urunler/{urunId} {
+      allow read: if true;
+      allow create, update: if yonetici()
+        && request.resource.data.ad is string
+        && request.resource.data.ad.size() > 0
+        && request.resource.data.yayinda is bool;
+      allow delete: if yonetici();
+    }
+
+    function yonetici() {
+      return request.auth != null && request.auth.token.email == 'YONETICI_EPOSTA';
+    }
+  }
+}

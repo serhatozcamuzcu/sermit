@@ -20,6 +20,7 @@ function whatsappLink(mesaj) {
 }
 
 function gorselAdresi(gorsel) {
+  if (/^data:image\//i.test(gorsel)) return gorsel;
   if (!/^https?:\/\//i.test(gorsel)) return `images/${gorsel}`;
   // Google Drive paylaşım bağlantısını doğrudan gösterilebilir görsele çevir.
   const drive = gorsel.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
@@ -222,6 +223,18 @@ function urunleriCiz() {
     });
   }
 
+  if (!urunler.length) {
+    productGrid.innerHTML = `
+      <div class="store-empty">
+        <span>⚡</span>
+        <h3>Ürünlerimiz çok yakında burada</h3>
+        <p>Jeneratör, yedek parça ve ATS panosu ihtiyacınız için şimdiden bize ulaşabilirsiniz.</p>
+        <a class="btn btn-primary" href="${whatsappLink('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp'tan Sorun</a>
+      </div>`;
+    document.getElementById('emptyNote').hidden = true;
+    document.getElementById('productCount').textContent = '';
+    return;
+  }
   productGrid.innerHTML = liste.map(urunKarti).join('');
   document.getElementById('emptyNote').hidden = liste.length > 0;
   document.getElementById('productCount').textContent = `${liste.length} ürün`;
@@ -349,7 +362,7 @@ function bildirimGoster(metin) {
   toastZamanlayici = setTimeout(() => toast.classList.remove('show'), 2400);
 }
 
-/* ---------- Ürünleri yükle (Google E-Tablo veya products.js) ---------- */
+/* ---------- Ürünleri yükle (Firebase) ---------- */
 
 function sadeMetin(metin) {
   return String(metin || '').toLocaleLowerCase('tr-TR')
@@ -357,97 +370,38 @@ function sadeMetin(metin) {
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function csvOku(metin) {
-  const satirlar = [];
-  let satir = [];
-  let hucre = '';
-  let tirnakta = false;
-  for (let i = 0; i < metin.length; i++) {
-    const c = metin[i];
-    if (tirnakta) {
-      if (c === '"' && metin[i + 1] === '"') { hucre += '"'; i++; }
-      else if (c === '"') tirnakta = false;
-      else hucre += c;
-    } else if (c === '"') tirnakta = true;
-    else if (c === ',') { satir.push(hucre); hucre = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && metin[i + 1] === '\n') i++;
-      satir.push(hucre); satirlar.push(satir); satir = []; hucre = '';
-    } else hucre += c;
-  }
-  if (hucre || satir.length) { satir.push(hucre); satirlar.push(satir); }
-  return satirlar.filter((s) => s.some((h) => h.trim()));
-}
-
-// "18.500", "18.500,50", "18500 TL" gibi yazımları sayıya çevirir. Boşsa null (Teklif Al).
-function fiyatOku(deger) {
-  let metin = String(deger || '').replace(/[^\d.,]/g, '');
-  if (!metin) return null;
-  if (metin.includes(',')) metin = metin.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(\.\d{3})+$/.test(metin)) metin = metin.replace(/\./g, '');
-  const sayi = Number(metin);
-  return Number.isFinite(sayi) && sayi > 0 ? sayi : null;
-}
-
+// Panelde listede olmayan bir kategori adı yazılmışsa mağazada yeni kategori olarak eklenir.
 function kategoriCoz(deger) {
   const sade = sadeMetin(deger);
   if (!sade) return KATEGORILER[0].id;
   const bulunan = KATEGORILER.find((k) => sadeMetin(k.id) === sade || sadeMetin(k.ad) === sade);
   if (bulunan) return bulunan.id;
-  // Tabloda yeni bir kategori adı yazılmışsa otomatik olarak eklenir.
   const yeni = { id: sade.replace(/ /g, '-'), ad: String(deger).trim(), ikon: '📦', aciklama: '' };
   KATEGORILER.push(yeni);
   return yeni.id;
 }
 
-function tablodanUrunler(csv) {
-  const [baslik, ...satirlar] = csvOku(csv);
-  const sutun = (...adlar) => baslik.findIndex((b) => adlar.includes(sadeMetin(b)));
-  const s = {
-    kategori: sutun('kategori'),
-    ad: sutun('urun adi', 'urun', 'ad'),
-    fiyat: sutun('fiyat', 'fiyat tl'),
-    ozellikler: sutun('ozellikler', 'ozellik', 'aciklama'),
-    gorsel: sutun('gorsel', 'resim', 'fotograf', 'gorsel linki'),
-    yayinda: sutun('yayinda', 'aktif', 'durum'),
-  };
-  if (s.ad < 0) throw new Error('Tabloda "Ürün Adı" sütunu bulunamadı');
-  const hucre = (satir, i) => (i >= 0 ? (satir[i] || '').trim() : '');
-  return satirlar
-    .filter((satir) => hucre(satir, s.ad) && !['hayir', 'pasif', 'yok', '0'].includes(sadeMetin(hucre(satir, s.yayinda))))
-    .map((satir) => ({
-      kategori: kategoriCoz(hucre(satir, s.kategori)),
-      ad: hucre(satir, s.ad),
-      fiyat: fiyatOku(hucre(satir, s.fiyat)),
-      gorsel: hucre(satir, s.gorsel),
-      ozellikler: hucre(satir, s.ozellikler).split(/[;|\n]/).map((o) => o.trim()).filter(Boolean),
-    }));
-}
-
-function kimlikleriAta(liste) {
-  const kullanilan = new Set();
-  return liste.map((urun) => {
-    const temel = sadeMetin(urun.ad).replace(/ /g, '-') || 'urun';
-    let id = temel;
-    for (let n = 2; kullanilan.has(id); n++) id = `${temel}-${n}`;
-    kullanilan.add(id);
-    return { ...urun, id };
-  });
-}
-
 async function urunleriYukle() {
-  let liste = URUNLER;
-  if (GOOGLE_TABLO_CSV) {
+  let liste = [];
+  if (FIREBASE_AYARLARI) {
     try {
-      const yanit = await fetch(GOOGLE_TABLO_CSV, { cache: 'no-store' });
-      if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
-      liste = tablodanUrunler(await yanit.text());
+      const vt = await import('./veritabani.js');
+      liste = (await vt.yayindakiUrunler()).map((u) => ({
+        id: u.id,
+        ad: u.ad,
+        kategori: kategoriCoz(u.kategori),
+        fiyat: typeof u.fiyat === 'number' && u.fiyat > 0 ? u.fiyat : null,
+        gorsel: u.gorsel || '',
+        ozellikler: Array.isArray(u.ozellikler) ? u.ozellikler : [],
+      }));
     } catch (hata) {
-      console.error('Ürün tablosu okunamadı, yedek liste kullanılıyor:', hata);
+      console.error('Ürünler yüklenemedi:', hata);
     }
   }
-  urunler = kimlikleriAta(liste);
+  urunler = liste;
   sepet = sepetiOku();
+  document.getElementById('kategoriBolumu').hidden = urunler.length === 0;
+  document.querySelector('.product-toolbar').hidden = urunler.length === 0;
   kategorileriCiz();
   sepetiCiz();
   urunleriCiz();

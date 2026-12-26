@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yönetim Paneli | Novagen Jeneratör</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="magaza.css">
+<link rel="stylesheet" href="yonetim.css">
+</head>
+<body class="panel">
+
+<header class="panel-header">
+  <div class="panel-header-inner">
+    <a href="magaza.html" class="brand"><img src="images/logo-header.png" alt="Novagen Jeneratör" class="brand-logo"></a>
+    <span class="panel-title">Yönetim Paneli</span>
+    <button class="panel-link" id="cikisButonu" hidden>Çıkış</button>
+  </div>
+</header>
+
+<main class="panel-main">
+
+  <section class="panel-card" id="kurulumUyarisi" hidden>
+    <h1>Kurulum gerekli</h1>
+    <p>Yönetim panelinin çalışması için Firebase bağlantısı henüz yapılmadı. Kurulum adımları <strong>YONETIM-PANELI.md</strong> dosyasında anlatılıyor.</p>
+  </section>
+
+  <section class="panel-card login-card" id="girisEkrani" hidden>
+    <h1>Giriş Yap</h1>
+    <p class="muted">Ürün eklemek ve düzenlemek için giriş yapın.</p>
+    <form id="girisFormu">
+      <label>E-posta<input type="email" name="eposta" required autocomplete="username"></label>
+      <label>Şifre<input type="password" name="sifre" required autocomplete="current-password"></label>
+      <p class="form-error" id="girisHatasi" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
+    </form>
+    <button class="link-button" id="sifremiUnuttum">Şifremi unuttum</button>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="panel-toolbar">
+      <div>
+        <h1>Ürünler</h1>
+        <p class="muted" id="urunSayisi"></p>
+      </div>
+      <button class="btn btn-primary" id="yeniUrunButonu">+ Yeni Ürün</button>
+    </div>
+    <input type="search" class="panel-search" id="panelArama" placeholder="Ürün ara…" aria-label="Ürün ara">
+    <ul class="urun-listesi" id="urunListesi"></ul>
+    <div class="panel-empty" id="bosListe" hidden>
+      <span>📦</span>
+      <h2>Henüz ürün yok</h2>
+      <p>İlk ürününüzü eklemek için <strong>+ Yeni Ürün</strong> butonuna dokunun.</p>
+    </div>
+    <p class="panel-hint">Mağazayı görmek için: <a href="magaza.html" target="_blank" rel="noopener">magaza.html</a></p>
+  </section>
+
+  <p class="loading-note" id="yukleniyor">Yükleniyor…</p>
+</main>
+
+<div class="form-katmani" id="formKatmani" hidden>
+  <form class="urun-formu" id="urunFormu" novalidate>
+    <div class="form-head">
+      <h2 id="formBasligi">Yeni Ürün</h2>
+      <button type="button" class="drawer-close" id="formKapat" aria-label="Kapat">✕</button>
+    </div>
+    <div class="form-body">
+      <label class="foto-alani" id="fotoAlani">
+        <input type="file" accept="image/*" id="fotoSec" hidden>
+        <img id="fotoOnizleme" alt="" hidden>
+        <span class="foto-yazi" id="fotoYazi">📷<br>Fotoğraf çek veya seç</span>
+      </label>
+      <button type="button" class="link-button" id="fotoKaldir" hidden>Fotoğrafı kaldır</button>
+
+      <label>Ürün adı *<input name="ad" required maxlength="120" placeholder="ör. Dizel Jeneratör 10 kVA Trifaze"></label>
+
+      <label>Kategori
+        <select name="kategori" id="kategoriSec"></select>
+      </label>
+      <label id="yeniKategoriAlani" hidden>Yeni kategori adı<input name="yeniKategori" maxlength="40"></label>
+
+      <label>Fiyat (TL, KDV dahil)
+        <input name="fiyat" inputmode="decimal" placeholder="ör. 74.000">
+        <small>Boş bırakırsanız ürün "Fiyat Sorunuz" olarak görünür ve müşteri "Teklif Al" ile size WhatsApp'tan yazar.</small>
+      </label>
+
+      <label>Özellikler
+        <textarea name="ozellikler" rows="4" placeholder="Her satıra bir özellik yazın&#10;ör. Güç: 10 kVA&#10;Faz: Trifaze"></textarea>
+      </label>
+
+      <label class="anahtar">
+        <input type="checkbox" name="yayinda" checked>
+        <span class="anahtar-gorsel"></span>
+        <span>Mağazada yayında</span>
+      </label>
+      <p class="form-error" id="formHatasi" hidden></p>
+    </div>
+    <div class="form-foot">
+      <button type="button" class="btn btn-danger" id="silButonu" hidden>Sil</button>
+      <button type="submit" class="btn btn-primary" id="kaydetButonu">Kaydet</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="kategoriler.js"></script>
+<script src="firebase-ayarlar.js"></script>
+<script type="module" src="yonetim.js"></script>
+</body>
+</html>
