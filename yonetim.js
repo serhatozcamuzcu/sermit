@@ -45,6 +45,22 @@ function hataMetni(hata) {
   return 'Bir sorun oluştu. Tekrar deneyin.';
 }
 
+// Tarayıcının confirm() kutusu yerine sayfa içi onay penceresi.
+function onayIste(metin) {
+  return new Promise((coz) => {
+    $('onayMetni').textContent = metin;
+    goster($('onayKatmani'), true);
+    $('onayEvet').focus();
+    const bitir = (sonuc) => {
+      goster($('onayKatmani'), false);
+      $('onayEvet').onclick = $('onayIptal').onclick = null;
+      coz(sonuc);
+    };
+    $('onayEvet').onclick = () => bitir(true);
+    $('onayIptal').onclick = () => bitir(false);
+  });
+}
+
 /* ---------- Fotoğraf: telefonda çekilen büyük fotoğrafı küçültüp sıkıştırır ---------- */
 
 const EN_BUYUK_KENAR = 1000;
@@ -316,7 +332,7 @@ async function baslat() {
 
   $('silButonu').addEventListener('click', async () => {
     const urun = urunler.find((u) => u.id === duzenlenenId);
-    if (!urun || !confirm(`"${urun.ad}" silinsin mi? Bu işlem geri alınamaz.`)) return;
+    if (!urun || !(await onayIste(`"${urun.ad}" silinsin mi? Bu işlem geri alınamaz.`))) return;
     try {
       await vt.urunSil(urun.id);
       formuKapat();
@@ -328,6 +344,8 @@ async function baslat() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('formKatmani').hidden) formuKapat();
+    if (e.key !== 'Escape') return;
+    if (!$('onayKatmani').hidden) $('onayIptal').click();
+    else if (!$('formKatmani').hidden) formuKapat();
   });
 }

@@ -33,8 +33,8 @@
     <h1>Giriş Yap</h1>
     <p class="muted">Ürün eklemek ve düzenlemek için giriş yapın.</p>
     <form id="girisFormu">
-      <label>E-posta<input type="email" name="eposta" required autocomplete="username"></label>
-      <label>Şifre<input type="password" name="sifre" required autocomplete="current-password"></label>
+      <label>E-posta<input type="email" id="girisEposta" name="eposta" required autocomplete="username"></label>
+      <label>Şifre<input type="password" id="girisSifre" name="sifre" required autocomplete="current-password"></label>
       <p class="form-error" id="girisHatasi" hidden></p>
       <button class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
     </form>
@@ -76,24 +76,24 @@
       </label>
       <button type="button" class="link-button" id="fotoKaldir" hidden>Fotoğrafı kaldır</button>
 
-      <label>Ürün adı *<input name="ad" required maxlength="120" placeholder="ör. Dizel Jeneratör 10 kVA Trifaze"></label>
+      <label>Ürün adı *<input id="urunAd" name="ad" required maxlength="120" placeholder="ör. Dizel Jeneratör 10 kVA Trifaze"></label>
 
       <label>Kategori
         <select name="kategori" id="kategoriSec"></select>
       </label>
-      <label id="yeniKategoriAlani" hidden>Yeni kategori adı<input name="yeniKategori" maxlength="40"></label>
+      <label id="yeniKategoriAlani" hidden>Yeni kategori adı<input id="yeniKategoriAd" name="yeniKategori" maxlength="40"></label>
 
       <label>Fiyat (TL, KDV dahil)
-        <input name="fiyat" inputmode="decimal" placeholder="ör. 74.000">
+        <input id="urunFiyat" name="fiyat" inputmode="decimal" placeholder="ör. 74.000">
         <small>Boş bırakırsanız ürün "Fiyat Sorunuz" olarak görünür ve müşteri "Teklif Al" ile size WhatsApp'tan yazar.</small>
       </label>
 
       <label>Özellikler
-        <textarea name="ozellikler" rows="4" placeholder="Her satıra bir özellik yazın&#10;ör. Güç: 10 kVA&#10;Faz: Trifaze"></textarea>
+        <textarea id="urunOzellikler" name="ozellikler" rows="4" placeholder="Her satıra bir özellik yazın&#10;ör. Güç: 10 kVA&#10;Faz: Trifaze"></textarea>
       </label>
 
       <label class="anahtar">
-        <input type="checkbox" name="yayinda" checked>
+        <input type="checkbox" id="urunYayinda" name="yayinda" checked>
         <span class="anahtar-gorsel"></span>
         <span>Mağazada yayında</span>
       </label>
@@ -104,6 +104,16 @@
       <button type="submit" class="btn btn-primary" id="kaydetButonu">Kaydet</button>
     </div>
   </form>
+</div>
+
+<div class="onay-katmani" id="onayKatmani" hidden>
+  <div class="onay-kutusu" role="alertdialog" aria-modal="true" aria-labelledby="onayMetni">
+    <p id="onayMetni"></p>
+    <div class="onay-butonlar">
+      <button type="button" class="btn btn-outline" id="onayIptal">Vazgeç</button>
+      <button type="button" class="btn btn-danger" id="onayEvet">Sil</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
